@@ -1,0 +1,40 @@
+## FTP
+
+
+ip a                             # find your interface
+sudo wireshark -i eth0 -k        # start capturing
+
+# In a second terminal:
+ftp test.rebex.net
+#   username: demo
+#   password: password
+# At the ftp> prompt:
+epsv4 off
+ls
+quit
+
+# Stop the capture, then use these Wireshark filters:
+#   ftp || ftp-data              login, commands and file list
+#   ftp.request.command          only what the client sent
+#   ftp.response.code == 227     passive mode reply
+#   tcp.port == YOUR_PORT        data connection
+# Port = (5th number x 256) + 6th number
+# Right-click an ftp packet > Follow > TCP Stream
+
+## HTTP
+
+
+ip a                             # find your interface
+sudo wireshark -i eth0 -k        # start capturing
+
+# Open in the browser:
+#   http://testphp.vulnweb.com/userinfo.php
+# Log in with: test / test
+
+# Stop the capture, then use these Wireshark filters:
+#   http                             all HTTP traffic
+#   http.request.method == "POST"    login request
+#   http.response.code == 200        successful responses
+#   urlencoded-form                  submitted form data
+# Right-click the POST packet > Follow > TCP Stream
+```
