@@ -1,0 +1,96 @@
+sudo iptables --version                 # Check iptables installation
+sudo apt-get install iptables -y        # Install iptables
+
+sudo iptables -L -v -n                 # View current rules
+
+sudo iptables -F                       # Flush existing rules
+sudo iptables -X                       # Delete custom chains
+sudo iptables -t nat -F                # Flush NAT rules
+sudo iptables -t nat -X                # Delete NAT chains
+
+sudo iptables -P INPUT DROP            # Block incoming traffic by default
+sudo iptables -P FORWARD DROP          # Block forwarded traffic
+sudo iptables -P OUTPUT ACCEPT         # Allow outgoing traffic
+
+sudo iptables -A INPUT -i lo -j ACCEPT # Allow loopback traffic
+sudo iptables -A OUTPUT -o lo -j ACCEPT # Allow outgoing loopback traffic
+
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+# Allow established and related connections
+
+sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+# Allow SSH traffic
+
+sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+# Allow HTTP traffic
+
+sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+# Allow HTTPS traffic
+
+sudo iptables -A INPUT -p icmp --icmp-type echo-request -j DROP
+# Block ping requests
+
+sudo iptables -A INPUT -p tcp --dport 22 -m limit --limit 3/min --limit-burst 3 -j ACCEPT
+# Limit SSH connection attempts
+
+ping <IP_Address>                      # Test ping blocking
+nmap -sS <IP_Address>                  # Scan open ports
+curl http://<IP_Address>               # Test HTTP access
+ssh username@<IP_Address>              # Test SSH access
+
+sudo apt install hping3 -y             # Install hping3
+
+sudo iptables -A INPUT -p tcp --syn -m limit --limit 1/s --limit-burst 3 -j ACCEPT
+# Limit new TCP connections
+
+sudo iptables -N PORTSCAN              # Create port scanning chain
+
+sudo iptables -A PORTSCAN -p tcp --tcp-flags SYN,ACK,FIN,RST RST -m limit --limit 1/s --limit-burst 2 -j RETURN
+# Allow limited matching packets
+
+sudo iptables -A PORTSCAN -j DROP      # Drop remaining packets
+
+sudo iptables -A INPUT -p tcp --tcp-flags SYN,ACK,FIN,RST RST -j PORTSCAN
+# Apply port scanning chain
+
+sudo iptables-save | sudo tee /etc/iptables/rules.v4
+# Save firewall rules
+
+sudo iptables -L -v -n                 # Verify firewall rules
+
+sudo iptables -A INPUT -p tcp --dport 8080 -j ACCEPT
+# Allow port 8080
+
+python3 -m http.server 8080            # Start test web server
+
+curl http://localhost:8080             # Test port 8080
+
+sudo iptables -I INPUT -s 192.168.1.100 -j DROP
+# Block traffic from specific IP
+
+sudo iptables -N LOGGING               # Create logging chain
+
+sudo iptables -A LOGGING -m limit --limit 5/min -j LOG --log-prefix "IPTABLES DROP: "
+# Log dropped packets
+
+sudo iptables -A LOGGING -j DROP       # Drop logged packets
+
+sudo iptables -A INPUT -j LOGGING      # Send remaining traffic to logging chain
+
+sudo tail -f /var/log/syslog           # View firewall logs
+
+sudo iptables -A OUTPUT -p tcp -d 192.168.1.10 --dport 22 -j ACCEPT
+# Allow outgoing SSH to specific IP
+
+sudo iptables -A OUTPUT -p tcp --dport 22 -j DROP
+# Block outgoing SSH to other IPs
+
+sudo iptables -A INPUT -p tcp --dport 80 -m conntrack --ctstate NEW -m limit --limit 10/min --limit-burst 10 -j ACCEPT
+# Limit new HTTP connections
+
+sudo iptables -A INPUT -p tcp --dport 80 -j DROP
+# Drop excess HTTP connections
+
+sudo iptables -L -v -n                 # Display final firewall rules
+sudo iptables -S                       # Display rules as commands
+sudo iptables-save                     # Display saved configuration
