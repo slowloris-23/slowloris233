@@ -1,3 +1,31 @@
+awk -F: '$3==0 {print $1}' /etc/passwd
+
+cat /etc/passwd | grep -vE 'nologin|false'
+
+who
+w
+
+crontab -l
+sudo crontab -l -u root
+ls -la /etc/cron.d/ /etc/cron.daily/ /etc/cron.hourly/ /etc/cron.weekly/
+sudo systemctl list-unit-files --type=service --state=enabled | head -30
+
+ps aux --sort=-%cpu | head -20
+sudo ss -tulpn
+
+sudo find / -mtime -1 -type f 2>/dev/null | grep -vE '^/proc|^/sys' | head -40
+
+sudo find / -perm -4000 -type f 2>/dev/null
+
+ls -la ~
+ls -la /home/*/ 2>/dev/null
+
+last -a | head -20
+sudo cat /var/log/auth.log | tail -50
+sudo lastb | head -20
+
+
+
 # Task 2: Simple IDS Using Snort and Wireshark (Kali Linux, Snort 3)
 
 **Terminal 1: Set up and start Snort**
