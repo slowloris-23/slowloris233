@@ -1,0 +1,40 @@
+# Task 2: Simple IDS Using Snort and Wireshark (Kali Linux, Snort 3)
+
+**Terminal 1: Set up and start Snort**
+```bash
+# Install and verify
+sudo apt update
+sudo apt install -y snort wireshark
+snort -V
+
+# Check interfaces (lo is used for this test)
+ip -br addr
+
+# Create the rule
+echo 'alert icmp any any -> any any (msg:"ICMP Packet Detected"; sid:1000001; rev:1;)' > local.rules
+
+# Find the config file, then test config and rule
+find /etc -name snort.lua
+sudo snort -T -c /etc/snort/snort.lua -R local.rules
+
+# Start the IDS (leave it running)
+sudo snort -c /etc/snort/snort.lua -R local.rules -i lo -A alert_fast -k none
+```
+
+**Terminal 2: Start Wireshark capture on `lo`, filtered to ICMP**
+```bash
+sudo wireshark -i lo -k -Y icmp
+```
+
+**Terminal 3: Generate traffic**
+```bash
+ping -c 5 127.0.0.1
+```
+
+**Stop:** press `Ctrl+C` in Terminal 1 and click the red Stop button in Wireshark.
+
+**Expected output:** Snort shows `ICMP Packet Detected` alerts, and Wireshark shows ICMP echo requests and replies.
+
+**Result:** A basic IDS was implemented using Snort and Wireshark. ICMP packets were detected by a custom rule and analysed in Wireshark.
+
+I added `-k none`, which turns off checksum checking so Snort doesn't drop loopback packets with incomplete checksums.
